@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Meta do Palhaço Milionário</title>
+
+    <!-- Tailwind via CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet" />
+
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@300;400;600&display=swap');
+        @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@700&display=swap');
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@500&display=swap');
+        @import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&display=swap');
+
+        body {
+            font-family: 'Fredoka', sans-serif;
+            background-color: #f0f9ff;
+            overflow-x: hidden;
+            user-select: none;
+            touch-action: pan-y;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .animate-fade-in { animation: fadeIn 0.6s ease-out forwards; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+        .clown-container {
+            position: fixed; top: -200px; left: 50%; transform: translateX(-50%);
+            transition: top 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            z-index: 100; pointer-events: none;
+        }
+        .clown-container.active { top: 10%; }
+
+        .money-bag {
+            position: fixed; font-size: 3rem; animation: fallDown 1s forwards ease-in;
+            cursor: pointer; z-index: 99;
+        }
+        .money-bag:active { transform: scale(0.9); }
+        @keyframes fallDown {
+            0% { top: 20%; opacity: 0; transform: scale(0.5) rotate(0deg); }
+            50% { opacity: 1; transform: scale(1.2) rotate(180deg); }
+            100% { top: 60%; opacity: 1; transform: scale(1) rotate(360deg); }
+        }
+
+        .float-up {
+            position: absolute; color: #22c55e; font-weight: bold; font-size: 1.5rem;
+            animation: floatUp 1s forwards; pointer-events: none; z-index: 101;
+        }
+        @keyframes floatUp {
+            0% { transform: translateY(0); opacity: 1; }
+            100% { transform: translateY(-50px); opacity: 0; }
+        }
+
+        :root { --body-color: #BF953F; --face-color: #004225; --accent-color: #FFD700; }
+
+        .skin-round .watch-body {
+            border-radius: 50%;
+            background: repeating-conic-gradient(from 0deg, var(--body-color) 0deg 2deg, #fff 2deg 4deg, var(--body-color) 4deg 6deg);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3), inset 0 0 10px rgba(0,0,0,0.5);
+            border: 4px solid var(--accent-color);
+        }
+        .skin-round .watch-face { background: radial-gradient(circle, var(--face-color) 0%, #000 100%); }
+        .skin-round .watch-brand { font-family: 'Cinzel', serif; color: var(--accent-color); }
+
+        .skin-squircle .watch-body {
+            border-radius: 35%;
+            background: linear-gradient(135deg, var(--body-color) 0%, #fff 50%, var(--body-color) 100%);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.4), inset 0 0 15px rgba(255,255,255,0.4);
+            border: 4px solid #888;
+        }
+        .skin-squircle .watch-face { background: repeating-linear-gradient(0deg, var(--face-color), var(--face-color) 10px, #000 10px, #000 12px); box-shadow: inset 0 0 20px rgba(0,0,0,0.8); }
+        .skin-squircle .watch-brand { font-family: sans-serif; letter-spacing: 2px; color: white; font-size: 0.6rem; text-transform: uppercase; }
+        .skin-squircle .hand-minute, .skin-squircle .hand-hour { background: white; clip-path: none; border-radius: 4px; }
+
+        .skin-tonneau .watch-body {
+            border-radius: 40px; background: var(--body-color);
+            box-shadow: 0 15px 30px rgba(0,0,0,0.6), inset 0 0 10px rgba(0,0,0,1);
+            border: 2px solid #555; height: 340px !important;
+        }
+        .skin-tonneau .watch-face {
+            background: radial-gradient(circle at center, transparent 30%, #111 100%), linear-gradient(45deg, transparent 45%, #444 45%, #444 55%, transparent 55%);
+            background-size: 100% 100%, 20px 20px;
+        }
+        .skin-tonneau .watch-brand { font-family: 'Orbitron', sans-serif; color: var(--accent-color); font-weight: bold; font-size: 0.8rem; top: 20% !important; }
+        .skin-tonneau .hand-minute { background: var(--accent-color); width: 4px; }
+        .skin-tonneau .hand-hour { border: 2px solid var(--accent-color); background: transparent; width: 12px; }
+
+        .hand {
+            position: absolute; bottom: 50%; left: 50%; transform-origin: bottom center;
+            box-shadow: 2px 2px 5px rgba(0,0,0,0.5); transition: transform 0.1s; z-index: 20;
+        }
+        .hand-minute { width: 8px; height: 42%; background: linear-gradient(to top, #BF953F, #FFFACD, #AA771C); clip-path: polygon(50% 0%, 100% 85%, 50% 100%, 0% 85%); z-index: 21; }
+        .hand-hour { width: 10px; height: 28%; background: linear-gradient(to top, #8a6e2f, #BF953F); z-index: 19; clip-path: polygon(50% 0%, 100% 100%, 0% 100%); }
+        .center-pin {
+            position: absolute; top: 50%; left: 50%; width: 18px; height: 18px;
+            background: radial-gradient(circleAt 30% 30%, #FFFACD, #BF953F);
+            border-radius: 50%; transform: translate(-50%, -50%); z-index: 30;
+        }
+
+        .clock-interactive-area { cursor: grab; }
+        .clock-interactive-area:active { cursor: grabbing; }
+
+        .confetti { position: absolute; width: 10px; height: 10px; background-color: #f00; animation: fall 3s linear forwards; z-index: 100; }
+        @keyframes fall { to { transform: translateY(100vh) rotate(720deg); } }
+        .led-font { font-family: 'Share Tech Mono', monospace; }
+    </style>
+</head>
+<body class="bg-gray-100 h-screen flex flex-col">
+    <div class="bg-gray-900 text-white p-3 shadow-xl border-b-4 border-gray-700 flex justify-between items-center z-40 relative">
+        <div class="flex items-center gap-3">
+            <div class="bg-gray-800 p-2 rounded-full border border-gray-600 w-10 h-10 flex items-center justify-center text-xl">🎩</div>
+            <div><h1 class="font-bold text-yellow-500 leading-tight font-[Cinzel] text-lg">M.E.T.A.S</h1></div>
+        </div>
+        <div class="bg-green-700/80 backdrop-blur text-white px-3 py-1 rounded-lg border border-green-500 flex items-center gap-2">
+            <i class="fas fa-wallet text-green-300"></i>
+            <span class="font-mono font-bold text-sm" id="wallet-display">R$ 0,00</span>
+        </div>
+    </div>
+
+    <main class="flex-grow p-4 overflow-y-auto pb-24 flex flex-col items-center">
+        <div id="setup-panel" class="bg-white rounded-2xl shadow-2xl p-8 mb-6 max-w-md w-full border border-gray-200 z-50">
+            <div class="text-center mb-6">
+                <i class="fas fa-flag-checkered text-4xl text-blue-500 mb-2"></i>
+                <h2 class="text-2xl font-bold text-gray-800">Nova Missão</h2>
+                <p class="text-sm text-gray-500">Defina seu objetivo para começar a operar.</p>
+            </div>
+
+            <label class="block text-xs font-bold text-gray-400 uppercase mb-1">Nome da Meta</label>
+            <input type="text" id="goal-name" placeholder="Ex: Fechar Contrato X" class="w-full p-4 bg-gray-50 border border-gray-300 rounded-xl mb-4 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 outline-none transition">
+
+            <label class="block text-xs font-bold text-gray-400 uppercase mb-1">Quantidade Alvo</label>
+            <input type="number" id="goal-target" placeholder="Ex: 100" class="w-full p-4 bg-gray-50 border border-gray-300 rounded-xl mb-6 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 outline-none transition">
+
+            <button onclick="startGame()" id="btn-start" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-4 rounded-xl transition shadow-lg transform active:scale-95 text-lg relative z-50 cursor-pointer">
+                INICIAR OPERAÇÃO
+            </button>
+
+            <div class="mt-6 text-center">
+                <button onclick="hardReset()" class="text-xs text-red-400 underline cursor-pointer p-2 hover:text-red-600">
+                    Travou? Clique aqui para Resetar Tudo
+                </button>
+            </div>
+        </div>
+
+        <div id="game-panel" class="hidden flex flex-col items-center w-full max-w-md animate-fade-in">
+            <div class="w-full bg-gray-800 rounded-xl p-4 mb-6 shadow-lg border-2 border-gray-700 relative overflow-hidden">
+                <div class="absolute top-0 right-0 p-2 opacity-20 text-6xl text-white pointer-events-none">⏱️</div>
+                <h3 class="text-gray-400 text-xs font-bold uppercase mb-1 tracking-widest"><i class="fas fa-bolt text-yellow-500 mr-1"></i>Modo Foco</h3>
+                <div class="flex justify-between items-end">
+                    <div class="led-font text-4xl text-green-400 tracking-wider drop-shadow-[0_0_10px_rgba(74,222,128,0.5)]" id="stopwatch-display">00:00:00</div>
+                    <button id="stopwatch-btn" onclick="toggleStopwatch()" class="bg-green-600 hover:bg-green-500 text-white w-12 h-12 rounded-full flex items-center justify-center shadow-lg transition active:scale-90 border-2 border-green-400">
+                        <i class="fas fa-play" id="stopwatch-icon"></i>
+                    </button>
+                </div>
+            </div>
+
+            <h2 id="current-goal-title" class="text-xl font-bold text-gray-600 mb-6 text-center uppercase tracking-widest border-b-2 border-yellow-500 pb-1">Meta Atual</h2>
+
+            <div id="clock-container" class="skin-round relative w-72 h-72 flex items-center justify-center mb-8 clock-interactive-area transition-all duration-500"
+                 onmousedown="startDrag(event)" ontouchstart="startDrag(event)">
+                <div class="watch-body absolute inset-0 transition-all duration-500"></div>
+                <div class="watch-face absolute inset-2 rounded-full overflow-hidden transition-all duration-500">
+                    <div class="absolute w-full h-full opacity-30" style="background: repeating-conic-gradient(from 0deg, transparent 0deg 28deg, rgba(255,255,255,0.1) 29deg 30deg);"></div>
+                </div>
+                <div class="watch-brand absolute top-16 text-[10px] tracking-[0.2em] z-10 opacity-90 transition-all duration-500 w-full text-center">ROLEX</div>
+                <div class="absolute bottom-16 flex flex-col items-center z-10 pointer-events-none select-none w-full">
+                    <span id="progress-text" class="text-4xl font-bold text-white drop-shadow-md font-mono">0</span>
+                    <span class="text-white/60 text-[10px] uppercase tracking-widest mt-1">Alvo: <span id="target-text">0</span></span>
+                </div>
+                <div id="hour-hand" class="hand hand-hour" style="transform: rotate(0deg);"></div>
+                <div id="minute-hand" class="hand hand-minute" style="transform: rotate(0deg);"></div>
+                <div class="center-pin"></div>
+                <div id="drag-hint" class="absolute -bottom-10 text-gray-400 text-xs animate-pulse pointer-events-none font-mono whitespace-nowrap">
+                    <i class="fas fa-hand-pointer mr-1"></i> ARRASTE O PONTEIRO
+                </div>
+            </div>
+
+            <div class="w-full bg-white rounded-xl shadow-sm p-4 border border-gray-200 z-10">
+                <h3 class="font-bold text-gray-400 text-xs mb-3 uppercase flex justify-between items-center">
+                    <span>Sua Coleção</span>
+                    <span class="bg-gray-100 text-gray-600 px-2 py-1 rounded text-[10px]" id="inventory-count">0 itens</span>
+                </h3>
+                <div id="inventory-list" class="flex gap-2 overflow-x-auto pb-2 min-h-[60px] scrollbar-hide">
+                    <span class="text-gray-300 text-xs italic w-full text-center py-4">Vazio... compre na loja!</span>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <div id="clown-layer" class="clown-container">
+        <div id="clown-face" class="text-[8rem] filter drop-shadow-xl animate-bounce">🤡</div>
+        <div id="clown-msg" class="bg-white px-4 py-2 rounded-xl shadow border border-gray-200 absolute -right-12 top-0 rotate-12 whitespace-nowrap hidden font-bold text-sm"></div>
+    </div>
+
+    <button onclick="toggleShop()" class="fixed bottom-6 right-6 bg-gray-900 text-white w-16 h-16 rounded-full shadow-2xl border-2 border-yellow-500 z-40 hover:scale-110 transition flex items-center justify-center group">
+        <i class="fas fa-shopping-bag text-2xl text-yellow-500 group-hover:text-white transition"></i>
+        <div id="shop-badge" class="absolute -top-1 -right-1 w-5 h-5 bg-red-500 rounded-full text-[10px] flex items-center justify-center hidden animate-bounce">!</div>
+    </button>
+
+    <div id="shop-modal" class="fixed inset-0 bg-black/90 z-50 hidden flex items-center justify-center backdrop-blur-sm p-4">
+        <div class="bg-gray-50 w-full max-w-lg max-h-[90vh] rounded-2xl flex flex-col shadow-2xl overflow-hidden relative">
+            <div class="bg-gray-900 p-4 text-white flex justify-between items-center border-b-4 border-yellow-500">
+                <div><h2 class="text-lg font-bold font-[Cinzel] text-yellow-500">Royal Boutique</h2><p class="text-[10px] text-gray-400 uppercase tracking-widest" id="shop-timer">...</p></div>
+                <button onclick="toggleShop()" class="text-gray-400 hover:text-white"><i class="fas fa-times text-xl"></i></button>
+            </div>
+            <div class="flex border-b border-gray-200 bg-white">
+                <button onclick="filterShop('watch')" class="flex-1 py-3 text-sm font-bold text-blue-600 border-b-2 border-blue-600 bg-blue-50/50">Relógios</button>
+                <button onclick="filterShop('item')" class="flex-1 py-3 text-sm font-bold text-gray-800 border-b-2 border-transparent hover:bg-gray-50">Assets</button>
+            </div>
+            <div id="shop-items" class="p-4 grid grid-cols-2 gap-3 overflow-y-auto"></div>
+        </div>
+    </div>
+
+    <script type="module" src="/src/main.js"></script>
+</body>
+</html>
